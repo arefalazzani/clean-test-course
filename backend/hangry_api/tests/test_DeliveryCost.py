@@ -1,35 +1,27 @@
+from types import SimpleNamespace
+from unittest import TestCase
+
 from api.controllers import Delivery
-from django_mock_queries.query import MockSet, MockModel
 
-def test_LotsOfItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  delivery_distance = 6
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 7.5
 
-def test_MiddleOfTheRoadItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  delivery_distance = 4
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 5
+class DeliveryCostTests(TestCase):
+  def test_lots_of_items_at_a_long_distance_uses_highest_fee(self):
+    order = [SimpleNamespace(quantity=5) for _ in range(3)]
 
-def test_LittleItems():
-  #Arrange
-  # TODO: Arrange the items to run the test
-  #Act
-  # TODO: Call the function that will be tested
-  #Assert
-  # TODO: replace the pass with an assert to test the value returned.
-  pass
+    cost = Delivery.calculate(order, distance=6)
+
+    self.assertEqual(cost, 7.50)
+
+  def test_medium_order_at_a_medium_distance_uses_middle_fee(self):
+    order = [SimpleNamespace(quantity=2) for _ in range(3)]
+
+    cost = Delivery.calculate(order, distance=4)
+
+    self.assertEqual(cost, 5)
+
+  def test_small_order_uses_default_fee(self):
+    order = [SimpleNamespace(quantity=1)]
+
+    cost = Delivery.calculate(order, distance=1)
+
+    self.assertEqual(cost, 3.50)
